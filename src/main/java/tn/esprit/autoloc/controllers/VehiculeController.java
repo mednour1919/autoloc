@@ -4,10 +4,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.entities.Vehicule;
+import tn.esprit.autoloc.entities.enums.StatutVehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.service.VehiculeServiceImpl;
 
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -70,6 +72,40 @@ public class VehiculeController {
 
         return service.desaffecterEquipement(
                 idVehicule, idEquipement);
+    }
+    // Scénario 1
+    @GetMapping("/marque")
+    public List<Vehicule> rechercherParMarque(
+            @RequestParam String marque) {
+        return service.rechercherParMarque(marque);
+    }
+
+    // Scénario 5
+    @GetMapping("/marque/contient")
+    public List<Vehicule> rechercherParMarqueContenant(
+            @RequestParam String marque) {
+        return service.rechercherParMarqueContenant(marque);
+    }
+
+    // Scénario 8
+    @GetMapping("/tarif/superieur")
+    public List<Vehicule> rechercherTarifSuperieur(
+            @RequestParam BigDecimal tarif) {
+        return service.rechercherTarifSuperieur(tarif);
+    }
+
+    // Scénario 11
+    @GetMapping("/marque-statut")
+    public List<Vehicule> rechercherParMarqueEtStatut(
+            @RequestParam String marque,
+            @RequestParam StatutVehicule statut) {
+        return service.rechercherParMarqueEtStatut(marque, statut);
+    }
+
+    // Scénario 17
+    @GetMapping("/disponibles/tarif-croissant")
+    public List<Vehicule> rechercherDisponiblesParTarifCroissant() {
+        return service.rechercherDisponiblesParTarifCroissant();
     }
 
 }

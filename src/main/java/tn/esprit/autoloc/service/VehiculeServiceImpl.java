@@ -5,13 +5,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.entities.Equipement;
 import tn.esprit.autoloc.entities.Vehicule;
+import tn.esprit.autoloc.entities.enums.StatutVehicule;
 import tn.esprit.autoloc.repositories.EquipementRepository;
 import tn.esprit.autoloc.repositories.VehiculeRepository;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+
+
 
 @Service
 public class VehiculeServiceImpl implements IVehiculeService {
@@ -21,11 +25,12 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
     private final VehiculeRepository repository;
     private final EquipementRepository equipementRepository;
-
+    private final VehiculeRepository vehiculeRepository;
     public VehiculeServiceImpl(VehiculeRepository repository,
-                               EquipementRepository equipementRepository) {
+                               EquipementRepository equipementRepository, VehiculeRepository vehiculeRepository) {
         this.repository = repository;
         this.equipementRepository = equipementRepository;
+        this.vehiculeRepository = vehiculeRepository;
     }
 
     @Override
@@ -116,5 +121,31 @@ public class VehiculeServiceImpl implements IVehiculeService {
         System.out.println("Nombre total de véhicules : " + vehicules.size());
         System.out.println("Date et heure de génération : " + date);
         System.out.println("==================================");
+    }
+    @Override
+    public List<Vehicule> rechercherParMarque(String marque) {
+        return vehiculeRepository.findByMarque(marque);
+    }
+
+    @Override
+    public List<Vehicule> rechercherParMarqueContenant(String marque) {
+        return vehiculeRepository.findByMarqueContaining(marque);
+    }
+
+    @Override
+    public List<Vehicule> rechercherTarifSuperieur(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierGreaterThan(tarif);
+    }
+
+    @Override
+    public List<Vehicule> rechercherParMarqueEtStatut(
+            String marque, StatutVehicule statut) {
+        return vehiculeRepository.findByMarqueAndStatut(marque, statut);
+    }
+
+    @Override
+    public List<Vehicule> rechercherDisponiblesParTarifCroissant() {
+        return vehiculeRepository.findByStatutOrderByTarifJournalierAsc(
+                StatutVehicule.DISPONIBLE);
     }
 }
